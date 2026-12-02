@@ -1,0 +1,33 @@
+.center { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 80px 0; text-align: center; }
+.header { padding: 12px 0 24px; }
+.header h1 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); margin: 12px 0 6px; }
+.header p { margin: 0; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.layout { display: grid; grid-template-columns: 270px 1fr; gap: 28px; align-items: start; padding-bottom: 60px; }
+.nav { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.nav ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.navItem { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+.navItem:hover { background: var(--surface-2); }
+.navActive { background: var(--primary-soft) !important; }
+.navNum { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-weight: 700; font-size: 0.85rem; border: 1.5px solid var(--border); }
+.navActive .navNum { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.navDone { background: var(--green) !important; color: #fff !important; border-color: var(--green) !important; }
+.navTitle { display: block; font-weight: 600; font-size: 0.95rem; line-height: 1.35; }
+.navScore { display: block; font-size: 0.8rem; color: var(--muted); }
+.navToggle { display: none !important; }
+
+.main { min-width: 0; }
+.moduleHead { margin-bottom: 20px; }
+.moduleHead h2 { font-size: 1.7rem; margin: 4px 0 6px; }
+.moduleHead p { margin: 0 0 16px; color: var(--muted); }
+.tabs { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 4px; }
+.tabs button { border: 0; background: transparent; color: var(--muted); padding: 8px 18px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+.tabs .tabActive { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .navToggle { display: inline-flex !important; }
+  .nav { display: none; position: static; max-height: none; }
+  .navOpen { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; }
+}
