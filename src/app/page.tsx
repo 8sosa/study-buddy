@@ -7,6 +7,7 @@ import { deleteCourse, getProgress, listCourses, saveCourse } from "@/lib/store"
 import { LEVEL_LABELS, type Course } from "@/lib/types";
 import { useDemo, TopBar } from "@/components/TopBar";
 import { useRotatingMessage } from "@/components/useRotatingMessage";
+import { extractInBrowser } from "@/lib/clientExtract";
 import styles from "./page.module.css";
 
 const LOADING = [
@@ -43,9 +44,19 @@ export default function Home() {
     setError("");
     setBusy(true);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/course", { method: "POST", body: fd });
+      const extracted = await extractInBrowser(file);
+      let res: Response;
+      if (extracted.kind === "text") {
+        res = await fetch("/api/course", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fileName: file.name, text: extracted.text }),
+        });
+      } else {
+        const fd = new FormData();
+        fd.append("file", file);
+        res = await fetch("/api/course", { method: "POST", body: fd });
+      }
       const data = await res.json().catch(() => ({ error: "The server returned an unexpected response." }));
       if (!res.ok) throw new Error(data.error || "Upload failed.");
       await saveCourse(data.course);
@@ -120,7 +131,7 @@ export default function Home() {
             <div className={styles.dropInner}>
               <div className={styles.dropIcon}>📄</div>
               <strong>Drop your PDF or DOCX here</strong>
-              <span className="muted">or click to choose a file · up to 30 MB</span>
+              <span className="muted">or click to choose a file · up to 50 MB</span>
             </div>
           )}
         </div>

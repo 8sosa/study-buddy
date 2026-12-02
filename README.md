@@ -12,7 +12,7 @@ Levels are detected automatically: early primary, upper primary, lower secondary
 
 - Next.js 15 (App Router) + TypeScript, plain CSS modules
 - Claude Opus 5.5 via the official `@anthropic-ai/sdk`, using structured outputs, with server-side refusal fallbacks enabled
-- `unpdf` for PDF text, `mammoth` for DOCX; scanned PDFs with no text layer are read by Claude directly
+- `unpdf` for PDF text and `mammoth` for DOCX, both run in the browser; scanned PDFs with no text layer are read by Claude directly
 - Courses and progress are stored in the browser (IndexedDB). There are no accounts or database yet.
 
 ## Run it
@@ -25,9 +25,15 @@ npm run dev                  # http://localhost:3000
 
 Without an API key the app runs in **demo mode** with placeholder lessons and quizzes, so you can click through the flow.
 
-## Deploy
+## Deploy on Vercel
 
-Works on Vercel out of the box: import the repo and set `ANTHROPIC_API_KEY`. Lesson generation can take 30-90 seconds, so the API routes set `maxDuration = 300` (needs a plan that allows it).
+1. Go to [vercel.com/new](https://vercel.com/new) and import `8sosa/study-buddy`. Vercel detects Next.js, so no build settings are needed.
+2. Under **Environment Variables**, add `ANTHROPIC_API_KEY`.
+3. Click **Deploy**. Every push to `main` redeploys automatically.
+
+Notes:
+- Documents are read in the browser and only their text is sent to the server, so Vercel's 4.5 MB request limit doesn't block large files. Scanned PDFs (no selectable text) are the exception: they are sent whole, so they must be under 4 MB.
+- Lesson generation can take 30-90 seconds. The API routes set `maxDuration = 300`, which Vercel allows with Fluid compute (on by default for new projects).
 
 ## Where things live
 

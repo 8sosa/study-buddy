@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { DEMO_MODE, structured } from "@/lib/claude";
-import { chunkText, extractDocumentText, ExtractError } from "@/lib/extract";
+import { checkText, ExtractError, transcribeScannedPdf } from "@/lib/extract";
+import { chunkText } from "@/lib/text";
 import { OUTLINE_SYSTEM, OutlineSchema } from "@/lib/prompts";
 import { demoOutline } from "@/lib/demo";
 import { errorResponse } from "@/lib/api";
@@ -11,11 +12,20 @@ export const maxDuration = 300;
 
 export async function POST(req: Request) {
   try {
-    const form = await req.formData();
-    const file = form.get("file");
-    if (!(file instanceof File)) throw new ExtractError("No file was uploaded.");
-
-    const text = await extractDocumentText(file);
+    // Normally the browser extracts the text and sends JSON. Scanned PDFs arrive as a file.
+    let text: string;
+    let fileName: string;
+    if (req.headers.get("content-type")?.includes("application/json")) {
+      const body = (await req.json()) as { fileName?: unknown; text?: unknown };
+      if (typeof body.text !== "string" || typeof body.fileName !== "string") throw new ExtractError("Bad request.");
+      fileName = body.fileName.slice(0, 200);
+      text = checkText(body.text);
+    } else {
+      const file = (await req.formData()).get("file");
+      if (!(file instanceof File)) throw new ExtractError("No file was uploaded.");
+      fileName = file.name.slice(0, 200);
+      text = await transcribeScannedPdf(file);
+    }
     const chunks = chunkText(text);
     const numbered = chunks.map((c, i) => `<chunk n="${i + 1}">\n${c}\n</chunk>`).join("\n");
 
@@ -29,7 +39,7 @@ export async function POST(req: Request) {
           content: [
             {
               type: "text",
-              text: `Document file name: ${file.name}\nThe document has ${chunks.length} chunks.\n\n<document>\n${numbered}\n</document>\n\nDesign the course outline.`,
+              text: `Document file name: ${fileName}\nThe document has ${chunks.length} chunks.\n\n<document>\n${numbered}\n</document>\n\nDesign the course outline.`,
             },
           ],
         });
@@ -40,7 +50,7 @@ export async function POST(req: Request) {
     const course: Course = {
       id: crypto.randomUUID(),
       createdAt: Date.now(),
-      fileName: file.name,
+      fileName,
       title: outline.title,
       subject: outline.subject,
       level: outline.level,
